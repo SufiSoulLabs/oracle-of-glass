@@ -1962,32 +1962,43 @@
         return true;
       }
 
+      let welcomePlayed = false;
+      function beginFadeAndWelcome(playWelcome) {
+        if (!enabled || !ctx || !master) return;
+        const now = ctx.currentTime;
+        if (!unlocked) {
+          unlocked = true;
+          master.gain.cancelScheduledValues(now);
+          master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+          master.gain.setTargetAtTime(0.68, now, 0.28);
+        }
+        notifyState();
+        if (playWelcome && !welcomePlayed) {
+          welcomePlayed = true;
+          setTimeout(() => playAngelChime(293.66, 0.026), 60);
+          setTimeout(() => playAngelChime(440.00, 0.020), 420);
+        }
+      }
+
       function unlockAndFadeIn(playWelcome = false) {
         if (!enabled) return false;
         if (!ensureInit()) return false;
-        if (ctx.state === 'suspended') {
+        // 1-sample silent buffer kickstart unlocks WebKit/iOS Safari inside the very first gesture
+        try {
+          const kick = ctx.createBufferSource();
+          kick.buffer = ctx.createBuffer(1, 1, ctx.sampleRate || 44100);
+          kick.connect(ctx.destination);
+          kick.start(0);
+        } catch (_) {}
+        if (ctx.state !== 'running') {
           ctx.resume().then(() => {
-            if (!enabled) return;
-            unlocked = true;
-            master.gain.setTargetAtTime(0.68, ctx.currentTime, 1.35);
-            notifyState();
-            if (playWelcome) {
-              setTimeout(() => playAngelChime(293.66, 0.022), 180);
-              setTimeout(() => playAngelChime(440.00, 0.018), 640);
-            }
+            if (!enabled || ctx.state !== 'running') return;
+            beginFadeAndWelcome(playWelcome);
           }).catch(() => {});
           notifyState();
           return false;
         }
-        if (!unlocked) {
-          unlocked = true;
-          master.gain.setTargetAtTime(0.68, ctx.currentTime, 1.35);
-          if (playWelcome) {
-            setTimeout(() => playAngelChime(293.66, 0.022), 180);
-            setTimeout(() => playAngelChime(440.00, 0.018), 640);
-          }
-        }
-        notifyState();
+        beginFadeAndWelcome(playWelcome);
         return true;
       }
 
@@ -2043,10 +2054,11 @@
           enabled = !enabled;
           if (enabled) {
             unlocked = false;
+            welcomePlayed = false;
             unlockAndFadeIn(true);
           } else if (master && ctx) {
             unlocked = false;
-            master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.55);
+            master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.35);
           }
           notifyState();
           return enabled;
@@ -4451,20 +4463,19 @@
       }
     }
     voice.onStateChange(syncVoiceUi);
-    voice.ensureReady(false);
     syncVoiceUi();
-    if (voice.isRunning()) dismissTapCue();
 
     const unlockDefaultAudio = (e) => {
       dismissTapCue();
-      if (e && e.target && e.target.id === 'btn-voice') return;
-      if (!voice.isEnabled()) return;
+      if (e && e.target && e.target.closest && e.target.closest('#btn-voice')) return;
+      if (!voice.isEnabled() || voice.isRunning()) return;
       voice.ensureReady(true);
       syncVoiceUi();
     };
-    window.addEventListener('pointerdown', unlockDefaultAudio, { passive: true });
-    window.addEventListener('keydown', unlockDefaultAudio, { passive: true });
-    window.addEventListener('touchstart', unlockDefaultAudio, { passive: true });
+    window.addEventListener('pointerdown', unlockDefaultAudio, { passive: true, capture: true });
+    window.addEventListener('touchend', unlockDefaultAudio, { passive: true, capture: true });
+    window.addEventListener('click', unlockDefaultAudio, { passive: true, capture: true });
+    window.addEventListener('keydown', unlockDefaultAudio, { passive: true, capture: true });
 
     btnVoice.addEventListener('click', () => {
       dismissTapCue();
