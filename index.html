@@ -168,48 +168,102 @@
       padding: max(18px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
       transition: opacity 0.55s ease;
     }
+    #ui-top {
+      text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85);
+    }
+    #hud-hints {
+      color: rgba(226, 218, 204, 0.72);
+    }
     #oracle-whisper {
       transition: opacity 0.9s ease, transform 0.9s ease;
       text-shadow: 0 2px 18px rgba(0, 0, 0, 0.92), 0 0 28px rgba(236, 196, 130, 0.16);
     }
+    #tap-cue {
+      align-self: center;
+      margin-bottom: 0.45rem;
+      padding: 0.24rem 0.78rem;
+      border-radius: 9999px;
+      background: rgba(8, 10, 14, 0.62);
+      border: 1px solid rgba(236, 196, 130, 0.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: rgba(254, 243, 199, 0.84);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-align: center;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.88);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+      animation: cue-breathe 3.2s ease-in-out infinite;
+    }
+    #tap-cue.dismissed {
+      opacity: 0;
+      transform: translateY(4px);
+      pointer-events: none;
+      animation: none;
+    }
+    @keyframes cue-breathe {
+      0%, 100% { opacity: 0.68; }
+      50% { opacity: 0.96; }
+    }
     .glass-dock {
-      background: rgba(6, 8, 11, 0.52);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(8, 10, 14, 0.66);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      opacity: 0.50;
-      transition: opacity 0.35s ease, border-color 0.3s ease;
+      opacity: 0.80;
+      transition: opacity 0.3s ease, border-color 0.3s ease;
     }
     .glass-dock:hover,
     .glass-dock:focus-within,
     .glass-dock:active {
-      opacity: 0.96;
-      border-color: rgba(255, 255, 255, 0.16);
+      opacity: 0.98;
+      border-color: rgba(255, 255, 255, 0.22);
     }
     .btn-quiet {
-      padding: 0.20rem 0.56rem;
+      padding: 0.22rem 0.56rem;
       border-radius: 9999px;
-      font-size: 0.64rem;
+      font-size: 0.65rem;
       letter-spacing: 0.05em;
-      color: rgba(235, 228, 216, 0.72);
+      color: rgba(244, 238, 226, 0.88);
       cursor: pointer;
       border: 1px solid transparent;
       white-space: nowrap;
       transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
     }
     .btn-quiet:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.10);
       color: #fff;
     }
     .btn-quiet.active-gold {
-      background: rgba(236, 196, 130, 0.12);
-      border-color: rgba(236, 196, 130, 0.26);
-      color: #f3dbb0;
+      background: rgba(236, 196, 130, 0.14);
+      border-color: rgba(236, 196, 130, 0.30);
+      color: #f6e1bc;
     }
     .btn-quiet.active-opal {
-      background: rgba(150, 216, 255, 0.12);
-      border-color: rgba(150, 216, 255, 0.28);
-      color: #d0eefc;
+      background: rgba(150, 216, 255, 0.14);
+      border-color: rgba(150, 216, 255, 0.32);
+      color: #d5f0ff;
+    }
+    .btn-quiet.voice-pending {
+      animation: voice-pulse 2.6s ease-in-out infinite;
+    }
+    @keyframes voice-pulse {
+      0%, 100% { border-color: rgba(236, 196, 130, 0.26); }
+      50% { border-color: rgba(236, 196, 130, 0.62); }
+    }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.42rem 0.72rem;
+      align-items: baseline;
+    }
+    .guide-key {
+      color: rgba(254, 243, 199, 0.90);
+      white-space: nowrap;
+    }
+    .guide-desc {
+      color: rgba(214, 211, 209, 0.84);
+      line-height: 1.35;
     }
     /* Portrait phones & narrow screens: center Apollo monumentally, keep all UI in pure black top/bottom margins */
     @media (max-aspect-ratio: 1/1) {
@@ -224,7 +278,7 @@
         padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)) 16px;
       }
       .glass-dock {
-        opacity: 0.38;
+        opacity: 0.78;
       }
     }
     @media (max-width: 640px) {
@@ -247,8 +301,8 @@
         padding-bottom: 0;
       }
       .btn-quiet {
-        padding: 0.28rem 0.62rem;
-        font-size: 0.66rem;
+        padding: 0.28rem 0.54rem;
+        font-size: 0.65rem;
       }
     }
   </style>
@@ -281,8 +335,31 @@
           <span class="text-white/20">·</span>
           <span id="hud-phi" class="text-amber-200/75">Φ 0.00</span>
         </div>
-        <p class="text-[9.5px] leading-relaxed text-stone-500/80">
-          Move light · Scroll to zoom · Hold to commune · Touch marble or glass
+        <p id="hud-hints" class="text-[10px] leading-relaxed">
+          Move to light · Drag to orbit · Hold to commune · Touch marble or glass
+        </p>
+      </div>
+
+      <!-- Quiet Guide Drawer (hidden until ? is clicked or pressed; zero clutter in gallery view) -->
+      <div id="guide-drawer" class="hidden pointer-events-auto self-start sm:self-end mb-2 w-[min(320px,calc(100vw-32px))] rounded-2xl border border-white/10 bg-black/80 backdrop-blur-md p-3.5 text-[11px] text-stone-300 space-y-2.5 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <span class="serif tracking-[0.18em] uppercase text-[10px] text-amber-100/85">How To Interact</span>
+          <button id="btn-guide-close" type="button" aria-label="Close guide" class="text-stone-400 hover:text-white text-xs px-1 cursor-pointer">✕</button>
+        </div>
+        <div class="guide-grid text-[10px]">
+          <span class="guide-key font-mono">Move</span>
+          <span class="guide-desc">Cast candlelight and guide his gaze.</span>
+          <span class="guide-key font-mono">Hold in dark</span>
+          <span class="guide-desc">Commune — speeds awakening and plants memory stars.</span>
+          <span class="guide-key font-mono">Touch face</span>
+          <span class="guide-desc">Warm marble builds trust; tapping the glass dome startles him.</span>
+          <span class="guide-key font-mono">Drag / Scroll</span>
+          <span class="guide-desc">Orbit his 3D constellation and zoom (R resets view).</span>
+          <span class="guide-key font-mono">Double-tap</span>
+          <span class="guide-desc">In the dark to hear a whisper (or reset view if zoomed).</span>
+        </div>
+        <p class="text-[9.5px] font-mono text-stone-400 leading-snug pt-0.5">
+          Awaken leaps +50 generations · Compare previews dormant Gen 0 · H hides UI
         </p>
       </div>
 
@@ -320,30 +397,36 @@
         </div>
       </div>
 
-      <!-- Bottom Edge: Telepathic Serif Whisper / Zero-Chrome Ask Input + Ultra-Low Quiet Controls -->
-      <div id="ui-bottom" class="flex items-end justify-between gap-4">
-        <div class="max-w-[460px] w-full sm:w-auto pb-1">
-          <p id="oracle-whisper" class="serif italic text-xs sm:text-sm tracking-[0.04em] text-amber-100/72">
-            Stone. Silence. Nothing behind the glass.
-          </p>
-          <form id="ask-form" class="hidden pointer-events-auto items-center gap-2 border-b border-amber-200/25 pb-0.5 max-w-[390px] mx-auto sm:mx-0">
-            <input id="ask-input" type="text" maxlength="140" autocomplete="off" spellcheck="false"
-              placeholder="Whisper a question into the dark…"
-              class="serif italic text-xs sm:text-sm tracking-[0.04em] text-amber-100/90 placeholder-amber-100/35 bg-transparent outline-none w-full" />
-            <button id="btn-link-ai" type="button" title="Link OpenAI / Gemini / Ollama" class="text-[9.5px] font-mono text-stone-400 hover:text-amber-200 px-1 cursor-pointer whitespace-nowrap">Link</button>
-            <button type="submit" aria-label="Offer question" class="text-amber-200/65 hover:text-amber-100 text-xs px-1 cursor-pointer">→</button>
-          </form>
+      <!-- Bottom Edge: Gentle First-Touch Cue + Telepathic Serif Whisper / Zero-Chrome Ask Input + Quiet Controls -->
+      <div class="flex flex-col">
+        <div id="tap-cue" class="font-mono">
+          Touch anywhere to awaken sound · ? for guide
         </div>
-
-        <div class="pointer-events-auto flex items-center gap-1.5">
-          <div class="glass-dock rounded-full px-1 py-0.5 flex items-center gap-0.5">
-            <button id="btn-awaken" type="button" class="btn-quiet font-mono">Awaken</button>
-            <button id="btn-ask" type="button" class="btn-quiet">Ask</button>
-            <button id="btn-era" type="button" class="btn-quiet font-mono">Gen 0</button>
-            <button id="btn-voice" type="button" class="btn-quiet">Voice</button>
-            <button id="btn-reset" type="button" class="btn-quiet text-stone-400">Reset</button>
+        <div id="ui-bottom" class="flex items-end justify-between gap-4">
+          <div class="max-w-[460px] w-full sm:w-auto pb-1">
+            <p id="oracle-whisper" class="serif italic text-xs sm:text-sm tracking-[0.04em] text-amber-100/72">
+              Stone. Silence. Nothing behind the glass.
+            </p>
+            <form id="ask-form" class="hidden pointer-events-auto items-center gap-2 border-b border-amber-200/25 pb-0.5 max-w-[390px] mx-auto sm:mx-0">
+              <input id="ask-input" type="text" maxlength="140" autocomplete="off" spellcheck="false"
+                placeholder="Whisper a question into the dark…"
+                class="serif italic text-xs sm:text-sm tracking-[0.04em] text-amber-100/90 placeholder-amber-100/35 bg-transparent outline-none w-full" />
+              <button id="btn-link-ai" type="button" title="Link OpenAI / Gemini / Ollama" class="text-[9.5px] font-mono text-stone-400 hover:text-amber-200 px-1 cursor-pointer whitespace-nowrap">Link</button>
+              <button type="submit" aria-label="Offer question" class="text-amber-200/65 hover:text-amber-100 text-xs px-1 cursor-pointer">→</button>
+            </form>
           </div>
-          <button id="btn-zen" type="button" title="Pure View (H)" class="hidden sm:inline-flex glass-dock px-2 py-0.5 rounded-full text-[9.5px] font-mono text-stone-400 hover:text-white cursor-pointer">H</button>
+
+          <div class="pointer-events-auto flex items-center gap-1.5">
+            <div class="glass-dock rounded-full px-1 py-0.5 flex items-center gap-0.5">
+              <button id="btn-awaken" type="button" title="Advance evolution +50 generations" class="btn-quiet font-mono">Awaken</button>
+              <button id="btn-ask" type="button" title="Speak with Apollo or link an AI model (/)" class="btn-quiet hidden">Ask</button>
+              <button id="btn-era" type="button" title="Compare dormant Gen 0 stone with his live evolving mind" class="btn-quiet font-mono">Compare</button>
+              <button id="btn-voice" type="button" title="Cathedral voice audio" class="btn-quiet">Voice: Tap</button>
+              <button id="btn-reset" type="button" title="Return to dormant Gen 0 and clear saved memory" class="btn-quiet text-stone-400">Reset</button>
+            </div>
+            <button id="btn-guide" type="button" title="Controls & gestures guide (?)" aria-label="Controls and gestures guide" class="glass-dock px-2 py-0.5 rounded-full text-[10px] font-mono text-stone-300 hover:text-white cursor-pointer">?</button>
+            <button id="btn-zen" type="button" title="Pure View (H)" class="hidden sm:inline-flex glass-dock px-2 py-0.5 rounded-full text-[9.5px] font-mono text-stone-300 hover:text-white cursor-pointer">H</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1712,6 +1795,11 @@
       let enabled = true; // Divine sound ON by default!
       let unlocked = false;
       let nextHarpAt = 0;
+      const stateListeners = [];
+      function notifyState() {
+        const running = Boolean(ctx && ctx.state === 'running');
+        for (let i = 0; i < stateListeners.length; i++) stateListeners[i](enabled, running);
+      }
 
       // Pure D-Lydian heavenly harp scale (serene, uplifting, zero dissonance)
       const ANGEL_SCALE = [
@@ -1746,6 +1834,7 @@
         if (!AudioCtx) return false;
         try {
           ctx = new AudioCtx();
+          if (ctx.addEventListener) ctx.addEventListener('statechange', notifyState);
         } catch (_) {
           return false;
         }
@@ -1881,11 +1970,13 @@
             if (!enabled) return;
             unlocked = true;
             master.gain.setTargetAtTime(0.68, ctx.currentTime, 1.35);
+            notifyState();
             if (playWelcome) {
               setTimeout(() => playAngelChime(293.66, 0.022), 180);
               setTimeout(() => playAngelChime(440.00, 0.018), 640);
             }
           }).catch(() => {});
+          notifyState();
           return false;
         }
         if (!unlocked) {
@@ -1896,6 +1987,7 @@
             setTimeout(() => playAngelChime(440.00, 0.018), 640);
           }
         }
+        notifyState();
         return true;
       }
 
@@ -1940,6 +2032,10 @@
 
       return {
         isEnabled() { return enabled; },
+        isRunning() { return Boolean(ctx && ctx.state === 'running'); },
+        onStateChange(cb) {
+          if (typeof cb === 'function') stateListeners.push(cb);
+        },
         ensureReady(playWelcome = false) {
           return unlockAndFadeIn(playWelcome);
         },
@@ -1952,6 +2048,7 @@
             unlocked = false;
             master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.55);
           }
+          notifyState();
           return enabled;
         },
         update(awake, calm, shock, apotheosis, gazeY, communion = 0) {
@@ -2096,9 +2193,21 @@
     const btnEra = document.getElementById('btn-era');
     const btnVoice = document.getElementById('btn-voice');
     const btnReset = document.getElementById('btn-reset');
+    const btnGuide = document.getElementById('btn-guide');
+    const btnGuideClose = document.getElementById('btn-guide-close');
+    const guideDrawer = document.getElementById('guide-drawer');
+    const tapCue = document.getElementById('tap-cue');
     const btnZen = document.getElementById('btn-zen');
     const askForm = document.getElementById('ask-form');
     const askInput = document.getElementById('ask-input');
+
+    function dismissTapCue() {
+      if (tapCue && !tapCue.classList.contains('dismissed')) tapCue.classList.add('dismissed');
+    }
+    function closeGuide() {
+      guideDrawer.classList.add('hidden');
+      btnGuide.classList.remove('active-gold');
+    }
 
     // Optional URL params (?seed=42&gen=260&shock=0&hud=0) for reproducible visual inspection
     const params = new URLSearchParams(window.location.search || '');
@@ -2116,6 +2225,7 @@
       uiOverlay.style.opacity = '0';
       uiOverlay.style.pointerEvents = 'none';
       btnZen.textContent = 'UI';
+      dismissTapCue();
     }
 
     let liveBrain = evo.champ;
@@ -3736,6 +3846,7 @@
 
     aiProviderEl.addEventListener('change', syncLinkDrawerFields);
     btnLinkAi.addEventListener('click', () => {
+      closeGuide();
       linkDrawer.classList.toggle('hidden');
       syncLinkDrawerFields();
     });
@@ -3993,6 +4104,8 @@
     }
 
     function openAskPrompt() {
+      closeGuide();
+      dismissTapCue();
       askOpen = true;
       elWhisper.classList.add('hidden');
       askForm.classList.remove('hidden');
@@ -4098,7 +4211,7 @@
     window.addEventListener('beforeunload', saveLivingMemory);
 
     viewportEl.addEventListener('wheel', (e) => {
-      if (e.target.closest('#link-drawer')) return;
+      if (e.target.closest('#link-drawer') || e.target.closest('#guide-drawer')) return;
       e.preventDefault();
       inspectZoomTarget = clamp(inspectZoomTarget - e.deltaY * 0.0011, 0.95, 1.85);
     }, { passive: false });
@@ -4147,8 +4260,9 @@
     });
 
     viewportEl.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button') || e.target.closest('#ask-form') || e.target.closest('#link-drawer')) return;
+      if (e.target.closest('button') || e.target.closest('#ask-form') || e.target.closest('#link-drawer') || e.target.closest('#guide-drawer')) return;
       if (askOpen) closeAskPrompt();
+      if (!guideDrawer.classList.contains('hidden')) closeGuide();
       activeTouches.set(e.pointerId, [e.clientX, e.clientY]);
       if (activeTouches.size === 2) {
         const pts = Array.from(activeTouches.values());
@@ -4308,31 +4422,74 @@
     btnEra.addEventListener('click', () => {
       compareGen0 = !compareGen0;
       btnEra.classList.toggle('active-opal', compareGen0);
-      btnEra.textContent = compareGen0 ? 'Viewing Gen 0' : 'Gen 0';
+      btnEra.textContent = compareGen0 ? 'Live Mind' : 'Compare';
+      btnEra.title = compareGen0
+        ? 'Return to Apollo\'s live evolving mind'
+        : 'Compare dormant Gen 0 stone with his live evolving mind';
       syncLiveBrain();
       updateHud();
       if (compareGen0) setWhisper('Stone. Silence. Nothing behind the glass.', performance.now() * 0.001, true);
     });
 
-    // Angelic cathedral voice is ON by default; starts immediately if allowed or blooms on first gesture
-    btnVoice.textContent = 'Voice: On';
-    btnVoice.classList.add('active-gold');
+    // Angelic cathedral voice is ON by default; label truthfully reflects suspended vs running audio
+    function syncVoiceUi() {
+      const on = voice.isEnabled();
+      const running = voice.isRunning();
+      if (!on) {
+        btnVoice.textContent = 'Voice: Off';
+        btnVoice.classList.remove('active-gold', 'voice-pending');
+        btnVoice.title = 'Turn cathedral voice on';
+      } else if (running) {
+        btnVoice.textContent = 'Voice: On';
+        btnVoice.classList.add('active-gold');
+        btnVoice.classList.remove('voice-pending');
+        btnVoice.title = 'Mute cathedral voice';
+      } else {
+        btnVoice.textContent = 'Voice: Tap';
+        btnVoice.classList.add('active-gold', 'voice-pending');
+        btnVoice.title = 'Tap anywhere to unlock cathedral sound';
+      }
+    }
+    voice.onStateChange(syncVoiceUi);
     voice.ensureReady(false);
+    syncVoiceUi();
+    if (voice.isRunning()) dismissTapCue();
+
     const unlockDefaultAudio = (e) => {
+      dismissTapCue();
       if (e && e.target && e.target.id === 'btn-voice') return;
       if (!voice.isEnabled()) return;
       voice.ensureReady(true);
+      syncVoiceUi();
     };
     window.addEventListener('pointerdown', unlockDefaultAudio, { passive: true });
     window.addEventListener('keydown', unlockDefaultAudio, { passive: true });
     window.addEventListener('touchstart', unlockDefaultAudio, { passive: true });
 
     btnVoice.addEventListener('click', () => {
-      const on = voice.toggle();
-      btnVoice.textContent = on ? 'Voice: On' : 'Voice';
-      btnVoice.classList.toggle('active-gold', on);
-      if (on) voice.chime(293.66, 0.028);
+      dismissTapCue();
+      if (voice.isEnabled() && !voice.isRunning()) {
+        voice.ensureReady(true);
+      } else {
+        const on = voice.toggle();
+        if (on) voice.chime(293.66, 0.028);
+      }
+      syncVoiceUi();
     });
+
+    const toggleGuide = () => {
+      dismissTapCue();
+      const willOpen = guideDrawer.classList.contains('hidden');
+      if (willOpen) {
+        linkDrawer.classList.add('hidden');
+        guideDrawer.classList.remove('hidden');
+        btnGuide.classList.add('active-gold');
+      } else {
+        closeGuide();
+      }
+    };
+    btnGuide.addEventListener('click', toggleGuide);
+    btnGuideClose.addEventListener('click', closeGuide);
 
     btnReset.addEventListener('click', () => {
       clearLivingMemory();
@@ -4378,8 +4535,10 @@
       brainVelYaw = 0;
       brainVelPitch = 0;
       if (askOpen) closeAskPrompt();
+      closeGuide();
       btnEra.classList.remove('active-opal');
-      btnEra.textContent = 'Gen 0';
+      btnEra.textContent = 'Compare';
+      btnEra.title = 'Compare dormant Gen 0 stone with his live evolving mind';
       syncLiveBrain();
       updateHud();
       setWhisper('Stone. Silence. Nothing behind the glass.', performance.now() * 0.001, true);
@@ -4390,16 +4549,23 @@
       uiOverlay.style.opacity = zenHidden ? '0' : '1';
       uiOverlay.style.pointerEvents = zenHidden ? 'none' : '';
       btnZen.textContent = zenHidden ? 'UI' : 'H';
+      if (zenHidden) closeGuide();
     };
     btnZen.addEventListener('click', toggleZen);
     window.addEventListener('keydown', (e) => {
       if (document.activeElement === askInput || (document.activeElement && document.activeElement.closest && document.activeElement.closest('#link-drawer'))) return;
       if (e.key === 'h' || e.key === 'H') toggleZen();
-      else if (e.key === 'r' || e.key === 'R') {
+      else if (e.key === '?') {
+        e.preventDefault();
+        toggleGuide();
+      } else if (e.key === 'Escape') {
+        closeGuide();
+        linkDrawer.classList.add('hidden');
+      } else if (e.key === 'r' || e.key === 'R') {
         inspectZoomTarget = 1.0;
         inspectTiltTarget = [0, 0];
         brainPitch = 0;
-      } else if (e.key === '/') {
+      } else if (e.key === '/' && !btnAsk.classList.contains('hidden')) {
         e.preventDefault();
         openAskPrompt();
       }
