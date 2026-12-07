@@ -178,33 +178,6 @@
       transition: opacity 0.9s ease, transform 0.9s ease;
       text-shadow: 0 2px 18px rgba(0, 0, 0, 0.92), 0 0 28px rgba(236, 196, 130, 0.16);
     }
-    #tap-cue {
-      align-self: center;
-      margin-bottom: 0.45rem;
-      padding: 0.24rem 0.78rem;
-      border-radius: 9999px;
-      background: rgba(8, 10, 14, 0.62);
-      border: 1px solid rgba(236, 196, 130, 0.22);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: rgba(254, 243, 199, 0.84);
-      font-size: 10px;
-      letter-spacing: 0.06em;
-      text-align: center;
-      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.88);
-      transition: opacity 0.65s ease, transform 0.65s ease;
-      animation: cue-breathe 3.2s ease-in-out infinite;
-    }
-    #tap-cue.dismissed {
-      opacity: 0;
-      transform: translateY(4px);
-      pointer-events: none;
-      animation: none;
-    }
-    @keyframes cue-breathe {
-      0%, 100% { opacity: 0.68; }
-      50% { opacity: 0.96; }
-    }
     .glass-dock {
       background: rgba(8, 10, 14, 0.66);
       border: 1px solid rgba(255, 255, 255, 0.12);
@@ -250,20 +223,6 @@
     @keyframes voice-pulse {
       0%, 100% { border-color: rgba(236, 196, 130, 0.26); }
       50% { border-color: rgba(236, 196, 130, 0.62); }
-    }
-    .guide-grid {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 0.42rem 0.72rem;
-      align-items: baseline;
-    }
-    .guide-key {
-      color: rgba(254, 243, 199, 0.90);
-      white-space: nowrap;
-    }
-    .guide-desc {
-      color: rgba(214, 211, 209, 0.84);
-      line-height: 1.35;
     }
     /* Portrait phones & narrow screens: center Apollo monumentally, keep all UI in pure black top/bottom margins */
     @media (max-aspect-ratio: 1/1) {
@@ -340,29 +299,6 @@
         </p>
       </div>
 
-      <!-- Quiet Guide Drawer (hidden until ? is clicked or pressed; zero clutter in gallery view) -->
-      <div id="guide-drawer" class="hidden pointer-events-auto self-start sm:self-end mb-2 w-[min(320px,calc(100vw-32px))] rounded-2xl border border-white/10 bg-black/80 backdrop-blur-md p-3.5 text-[11px] text-stone-300 space-y-2.5 shadow-2xl">
-        <div class="flex items-center justify-between">
-          <span class="serif tracking-[0.18em] uppercase text-[10px] text-amber-100/85">How To Interact</span>
-          <button id="btn-guide-close" type="button" aria-label="Close guide" class="text-stone-400 hover:text-white text-xs px-1 cursor-pointer">✕</button>
-        </div>
-        <div class="guide-grid text-[10px]">
-          <span class="guide-key font-mono">Move</span>
-          <span class="guide-desc">Cast candlelight and guide his gaze.</span>
-          <span class="guide-key font-mono">Hold in dark</span>
-          <span class="guide-desc">Commune — speeds awakening and plants memory stars.</span>
-          <span class="guide-key font-mono">Touch face</span>
-          <span class="guide-desc">Warm marble builds trust; tapping the glass dome startles him.</span>
-          <span class="guide-key font-mono">Drag / Scroll</span>
-          <span class="guide-desc">Orbit his 3D constellation and zoom (R resets view).</span>
-          <span class="guide-key font-mono">Double-tap</span>
-          <span class="guide-desc">In the dark to hear a whisper (or reset view if zoomed).</span>
-        </div>
-        <p class="text-[9.5px] font-mono text-stone-400 leading-snug pt-0.5">
-          Awaken leaps +50 generations · Compare previews dormant Gen 0 · H hides UI
-        </p>
-      </div>
-
       <!-- Quiet Link AI Drawer (hidden unless opened from Ask bar; zero clutter in gallery view) -->
       <div id="link-drawer" class="hidden pointer-events-auto self-start sm:self-end mb-2 w-[min(320px,calc(100vw-32px))] rounded-2xl border border-white/10 bg-black/80 backdrop-blur-md p-3.5 text-[11px] text-stone-300 space-y-2.5 shadow-2xl">
         <div class="flex items-center justify-between">
@@ -397,36 +333,30 @@
         </div>
       </div>
 
-      <!-- Bottom Edge: Gentle First-Touch Cue + Telepathic Serif Whisper / Zero-Chrome Ask Input + Quiet Controls -->
-      <div class="flex flex-col">
-        <div id="tap-cue" class="font-mono">
-          Touch anywhere to awaken sound · ? for guide
+      <!-- Bottom Edge: Telepathic Serif Whisper / Quiet Controls -->
+      <div id="ui-bottom" class="flex items-end justify-between gap-4">
+        <div class="max-w-[460px] w-full sm:w-auto pb-1">
+          <p id="oracle-whisper" class="serif italic text-xs sm:text-sm tracking-[0.04em] text-amber-100/72">
+            Stone. Silence. Nothing behind the glass.
+          </p>
+          <form id="ask-form" class="hidden pointer-events-auto items-center gap-2 border-b border-amber-200/25 pb-0.5 max-w-[390px] mx-auto sm:mx-0">
+            <input id="ask-input" type="text" maxlength="140" autocomplete="off" spellcheck="false"
+              placeholder="Whisper a question into the dark…"
+              class="serif italic text-xs sm:text-sm tracking-[0.04em] text-amber-100/90 placeholder-amber-100/35 bg-transparent outline-none w-full" />
+            <button id="btn-link-ai" type="button" title="Link OpenAI / Gemini / Ollama" class="text-[9.5px] font-mono text-stone-400 hover:text-amber-200 px-1 cursor-pointer whitespace-nowrap">Link</button>
+            <button type="submit" aria-label="Offer question" class="text-amber-200/65 hover:text-amber-100 text-xs px-1 cursor-pointer">→</button>
+          </form>
         </div>
-        <div id="ui-bottom" class="flex items-end justify-between gap-4">
-          <div class="max-w-[460px] w-full sm:w-auto pb-1">
-            <p id="oracle-whisper" class="serif italic text-xs sm:text-sm tracking-[0.04em] text-amber-100/72">
-              Stone. Silence. Nothing behind the glass.
-            </p>
-            <form id="ask-form" class="hidden pointer-events-auto items-center gap-2 border-b border-amber-200/25 pb-0.5 max-w-[390px] mx-auto sm:mx-0">
-              <input id="ask-input" type="text" maxlength="140" autocomplete="off" spellcheck="false"
-                placeholder="Whisper a question into the dark…"
-                class="serif italic text-xs sm:text-sm tracking-[0.04em] text-amber-100/90 placeholder-amber-100/35 bg-transparent outline-none w-full" />
-              <button id="btn-link-ai" type="button" title="Link OpenAI / Gemini / Ollama" class="text-[9.5px] font-mono text-stone-400 hover:text-amber-200 px-1 cursor-pointer whitespace-nowrap">Link</button>
-              <button type="submit" aria-label="Offer question" class="text-amber-200/65 hover:text-amber-100 text-xs px-1 cursor-pointer">→</button>
-            </form>
-          </div>
 
-          <div class="pointer-events-auto flex items-center gap-1.5">
-            <div class="glass-dock rounded-full px-1 py-0.5 flex items-center gap-0.5">
-              <button id="btn-awaken" type="button" title="Advance evolution +50 generations" class="btn-quiet font-mono">Awaken</button>
-              <button id="btn-ask" type="button" title="Speak with Apollo or link an AI model (/)" class="btn-quiet hidden">Ask</button>
-              <button id="btn-era" type="button" title="Compare dormant Gen 0 stone with his live evolving mind" class="btn-quiet font-mono">Compare</button>
-              <button id="btn-voice" type="button" title="Cathedral voice audio" class="btn-quiet">Voice: Tap</button>
-              <button id="btn-reset" type="button" title="Return to dormant Gen 0 and clear saved memory" class="btn-quiet text-stone-400">Reset</button>
-            </div>
-            <button id="btn-guide" type="button" title="Controls & gestures guide (?)" aria-label="Controls and gestures guide" class="glass-dock px-2 py-0.5 rounded-full text-[10px] font-mono text-stone-300 hover:text-white cursor-pointer">?</button>
-            <button id="btn-zen" type="button" title="Pure View (H)" class="hidden sm:inline-flex glass-dock px-2 py-0.5 rounded-full text-[9.5px] font-mono text-stone-300 hover:text-white cursor-pointer">H</button>
+        <div class="pointer-events-auto flex items-center gap-1.5">
+          <div class="glass-dock rounded-full px-1 py-0.5 flex items-center gap-0.5">
+            <button id="btn-awaken" type="button" title="Advance evolution +50 generations" class="btn-quiet font-mono">Awaken</button>
+            <button id="btn-ask" type="button" title="Speak with Apollo or link an AI model (/)" class="btn-quiet hidden">Ask</button>
+            <button id="btn-era" type="button" title="Compare dormant Gen 0 stone with his live evolving mind" class="btn-quiet font-mono">Compare</button>
+            <button id="btn-voice" type="button" title="Cathedral voice audio" class="btn-quiet">Voice: Tap</button>
+            <button id="btn-reset" type="button" title="Return to dormant Gen 0 and clear saved memory" class="btn-quiet text-stone-400">Reset</button>
           </div>
+          <button id="btn-zen" type="button" title="Pure View (H)" class="hidden sm:inline-flex glass-dock px-2 py-0.5 rounded-full text-[9.5px] font-mono text-stone-300 hover:text-white cursor-pointer">H</button>
         </div>
       </div>
     </div>
@@ -2205,21 +2135,9 @@
     const btnEra = document.getElementById('btn-era');
     const btnVoice = document.getElementById('btn-voice');
     const btnReset = document.getElementById('btn-reset');
-    const btnGuide = document.getElementById('btn-guide');
-    const btnGuideClose = document.getElementById('btn-guide-close');
-    const guideDrawer = document.getElementById('guide-drawer');
-    const tapCue = document.getElementById('tap-cue');
     const btnZen = document.getElementById('btn-zen');
     const askForm = document.getElementById('ask-form');
     const askInput = document.getElementById('ask-input');
-
-    function dismissTapCue() {
-      if (tapCue && !tapCue.classList.contains('dismissed')) tapCue.classList.add('dismissed');
-    }
-    function closeGuide() {
-      guideDrawer.classList.add('hidden');
-      btnGuide.classList.remove('active-gold');
-    }
 
     // Optional URL params (?seed=42&gen=260&shock=0&hud=0) for reproducible visual inspection
     const params = new URLSearchParams(window.location.search || '');
@@ -2237,7 +2155,6 @@
       uiOverlay.style.opacity = '0';
       uiOverlay.style.pointerEvents = 'none';
       btnZen.textContent = 'UI';
-      dismissTapCue();
     }
 
     let liveBrain = evo.champ;
@@ -3858,7 +3775,6 @@
 
     aiProviderEl.addEventListener('change', syncLinkDrawerFields);
     btnLinkAi.addEventListener('click', () => {
-      closeGuide();
       linkDrawer.classList.toggle('hidden');
       syncLinkDrawerFields();
     });
@@ -4116,8 +4032,6 @@
     }
 
     function openAskPrompt() {
-      closeGuide();
-      dismissTapCue();
       askOpen = true;
       elWhisper.classList.add('hidden');
       askForm.classList.remove('hidden');
@@ -4223,7 +4137,7 @@
     window.addEventListener('beforeunload', saveLivingMemory);
 
     viewportEl.addEventListener('wheel', (e) => {
-      if (e.target.closest('#link-drawer') || e.target.closest('#guide-drawer')) return;
+      if (e.target.closest('#link-drawer')) return;
       e.preventDefault();
       inspectZoomTarget = clamp(inspectZoomTarget - e.deltaY * 0.0011, 0.95, 1.85);
     }, { passive: false });
@@ -4272,9 +4186,8 @@
     });
 
     viewportEl.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button') || e.target.closest('#ask-form') || e.target.closest('#link-drawer') || e.target.closest('#guide-drawer')) return;
+      if (e.target.closest('button') || e.target.closest('#ask-form') || e.target.closest('#link-drawer')) return;
       if (askOpen) closeAskPrompt();
-      if (!guideDrawer.classList.contains('hidden')) closeGuide();
       activeTouches.set(e.pointerId, [e.clientX, e.clientY]);
       if (activeTouches.size === 2) {
         const pts = Array.from(activeTouches.values());
@@ -4466,7 +4379,6 @@
     syncVoiceUi();
 
     const unlockDefaultAudio = (e) => {
-      dismissTapCue();
       if (e && e.target && e.target.closest && e.target.closest('#btn-voice')) return;
       if (!voice.isEnabled() || voice.isRunning()) return;
       voice.ensureReady(true);
@@ -4478,7 +4390,6 @@
     window.addEventListener('keydown', unlockDefaultAudio, { passive: true, capture: true });
 
     btnVoice.addEventListener('click', () => {
-      dismissTapCue();
       if (voice.isEnabled() && !voice.isRunning()) {
         voice.ensureReady(true);
       } else {
@@ -4487,20 +4398,6 @@
       }
       syncVoiceUi();
     });
-
-    const toggleGuide = () => {
-      dismissTapCue();
-      const willOpen = guideDrawer.classList.contains('hidden');
-      if (willOpen) {
-        linkDrawer.classList.add('hidden');
-        guideDrawer.classList.remove('hidden');
-        btnGuide.classList.add('active-gold');
-      } else {
-        closeGuide();
-      }
-    };
-    btnGuide.addEventListener('click', toggleGuide);
-    btnGuideClose.addEventListener('click', closeGuide);
 
     btnReset.addEventListener('click', () => {
       clearLivingMemory();
@@ -4546,7 +4443,6 @@
       brainVelYaw = 0;
       brainVelPitch = 0;
       if (askOpen) closeAskPrompt();
-      closeGuide();
       btnEra.classList.remove('active-opal');
       btnEra.textContent = 'Compare';
       btnEra.title = 'Compare dormant Gen 0 stone with his live evolving mind';
@@ -4560,17 +4456,12 @@
       uiOverlay.style.opacity = zenHidden ? '0' : '1';
       uiOverlay.style.pointerEvents = zenHidden ? 'none' : '';
       btnZen.textContent = zenHidden ? 'UI' : 'H';
-      if (zenHidden) closeGuide();
     };
     btnZen.addEventListener('click', toggleZen);
     window.addEventListener('keydown', (e) => {
       if (document.activeElement === askInput || (document.activeElement && document.activeElement.closest && document.activeElement.closest('#link-drawer'))) return;
       if (e.key === 'h' || e.key === 'H') toggleZen();
-      else if (e.key === '?') {
-        e.preventDefault();
-        toggleGuide();
-      } else if (e.key === 'Escape') {
-        closeGuide();
+      else if (e.key === 'Escape') {
         linkDrawer.classList.add('hidden');
       } else if (e.key === 'r' || e.key === 'R') {
         inspectZoomTarget = 1.0;

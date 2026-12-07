@@ -25,7 +25,6 @@ An interactive, single-file WebGL2 living sculpture: a classical Carrara marble 
 - **Scroll / pinch:** Zoom in and out (`R` resets view)
 - **Double-tap in the dark:** Hear a state-aware whisper (or reset view if zoomed)
 - **`Compare`:** Toggle comparison against cold dormant `Gen 0` stone (`Live Mind` returns)
-- **`?`:** Toggle the compact interactive gestures & controls guide
 - **`H`:** Hide/show HUD for pure gallery view
 
 ---
